@@ -1,4 +1,34 @@
-/* Alleen de fotovergroting gebruikt JavaScript. Zonder script openen de fotolinks de lokale afbeeldingen. */
+/* Without JavaScript the navigation remains visible and the photo links open normally. */
+(function () {
+  'use strict';
+  var header = document.querySelector('.site-header');
+  if (!header) return;
+  var toggle = header.querySelector('.menu-toggle');
+  var navigation = document.getElementById('site-navigation');
+  if (!toggle || !navigation) return;
+  function setOpen(open) {
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Menu sluiten' : 'Menu openen');
+    navigation.classList.toggle('is-open', open);
+  }
+  toggle.hidden = false;
+  header.classList.add('menu-ready');
+  toggle.addEventListener('click', function () { setOpen(toggle.getAttribute('aria-expanded') !== 'true'); });
+  navigation.addEventListener('click', function (event) {
+    if (event.target.closest('a')) setOpen(false);
+  });
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+  document.addEventListener('click', function (event) {
+    if (!header.contains(event.target)) setOpen(false);
+  });
+}());
+
+/* Het mobiele menu en de fotovergroting werken zonder externe bibliotheken. */
 (function () {
   'use strict';
   var viewer = document.querySelector('.lightbox');
